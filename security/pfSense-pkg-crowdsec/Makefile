@@ -1,13 +1,13 @@
 # $FreeBSD$
 
 PORTNAME=	pfSense-pkg-crowdsec
-PORTVERSION=	0.2.1
+PORTVERSION=	0.2.2
 CATEGORIES=	security
 MASTER_SITES=	# empty
 DISTFILES=	# empty
 EXTRACT_ONLY=	# empty
 
-MAINTAINER=	marco@crowdsec.net
+MAINTAINER=	manuel@crowdsec.net
 COMMENT=	Crowdsec package for pfSense
 
 LICENSE=	APACHE20
@@ -15,6 +15,7 @@ LICENSE=	APACHE20
 RUN_DEPENDS=	crowdsec>=1.8.2_1:security/crowdsec \
 		crowdsec-firewall-bouncer>=0.0.38_3:security/crowdsec-firewall-bouncer
 
+NO_ARCH=	yes
 NO_BUILD=	yes
 NO_MTREE=	yes
 
