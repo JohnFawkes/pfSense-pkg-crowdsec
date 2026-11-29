@@ -8,6 +8,16 @@ WWW: https://docs.crowdsec.net/docs/next/getting_started/install_crowdsec_pfsens
 Package Changelog
 =================
 
+0.2.2
+
+ * only require the remote LAPI agent credentials when the agent is enabled, and
+   the firewall bouncer API key when the bouncer is enabled, so a bouncer-only
+   setup with a remote LAPI can be saved (upstream #145)
+ * re-register the pfsense machine on every local LAPI apply: it was not
+   registered when other machines existed, and the remote LAPI login was left
+   in place after switching back to the local LAPI (upstream #139)
+ * build the package as architecture-independent (NO_ARCH)
+
 0.2.1
 
  * ship with crowdsec 1.8.2 and crowdsec-firewall-bouncer 0.0.38
