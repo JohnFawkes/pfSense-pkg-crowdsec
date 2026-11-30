@@ -114,13 +114,25 @@ time.sleep(1)
 ' "$WORK/monitor"
 }
 echo "waiting for the VM to accept ssh ($((BOOT_TRIES * 5 / 60)) minutes at most)..."
+# a wall-clock deadline: each failed ssh attempt can itself take a while
+start=$(date +%s)
+deadline=$((start + BOOT_TRIES * 5))
 reset_done=0
 login_seen=""
-for i in $(seq 1 "$BOOT_TRIES"); do
+while [ "$(date +%s)" -lt "$deadline" ]; do
   vm true 2>/dev/null && break
+  now=$(date +%s)
+  # the firmware hands over to the FreeBSD loader within minutes even when
+  # emulated: if the console shows nothing from FreeBSD after 25 minutes the
+  # VM is stuck (e.g. in the UEFI firmware) and waiting longer is pointless
+  if [ $((now - start)) -ge 1500 ] && ! grep -aq 'FreeBSD' "$WORK/console.log" 2>/dev/null; then
+    echo "the VM never got past its firmware (no FreeBSD output after 25 minutes); console log:" >&2
+    tail -n 60 "$WORK/console.log" >&2
+    exit 1
+  fi
   if [ "$reset_done" = 0 ] && grep -q '(ttyu0)' "$WORK/console.log" 2>/dev/null; then
-    login_seen=${login_seen:-$i}
-    if [ $((i - login_seen)) -ge 12 ]; then
+    login_seen=${login_seen:-$now}
+    if [ $((now - login_seen)) -ge 60 ]; then
       echo "VM is at the login prompt but ssh does not answer (first-boot upgrade): resetting it once"
       vm_monitor system_reset
       reset_done=1

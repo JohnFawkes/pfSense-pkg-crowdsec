@@ -152,7 +152,9 @@ jobs:
     name: FreeBSD 16.0 amd64 (${{ needs.prepare.outputs.runner }})
     needs: prepare
     if: ${{ needs.prepare.outputs.skip != 'true' && needs.prepare.outputs.runner != 'skip' }}
-    runs-on: ${{ needs.prepare.outputs.runner == 'self-hosted' && fromJSON('["self-hosted","linux","freebsd-vm"]') || 'ubuntu-latest' }}
+    runs-on: ${{ needs.prepare.outputs.runner == 'self-hosted' && fromJSON('["self-hosted","linux","freebsd-vm"]') || 'ubuntu-24.04' }}
+    # pinned: on ubuntu-latest (now 26.04: QEMU 10.2, edk2 2025.11) the aarch64
+    # VM hung in the UEFI firmware; 24.04 (QEMU 8.2, edk2 2024.02) boots it
     # emulated (no KVM on a self-hosted host) this takes hours; GitHub-hosted jobs stop at 6h
     timeout-minutes: 360
     steps:
