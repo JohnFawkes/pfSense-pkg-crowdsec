@@ -12,7 +12,7 @@ COMMENT=	Crowdsec package for pfSense
 
 LICENSE=	APACHE20
 
-RUN_DEPENDS=	crowdsec>=1.8.2_2:security/crowdsec \
+RUN_DEPENDS=	crowdsec>=1.8.3:security/crowdsec \
 		crowdsec-firewall-bouncer>=0.0.38_4:security/crowdsec-firewall-bouncer
 
 NO_ARCH=	yes

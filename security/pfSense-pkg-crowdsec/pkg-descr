@@ -10,8 +10,8 @@ Package Changelog
 
 0.2.3
 
- * ship with crowdsec 1.8.2 and crowdsec-firewall-bouncer 0.0.38
- * require crowdsec 1.8.2_2 and crowdsec-firewall-bouncer 0.0.38_4
+ * ship with crowdsec 1.8.3 and crowdsec-firewall-bouncer 0.0.38
+ * require crowdsec 1.8.3 and crowdsec-firewall-bouncer 0.0.38_4
 
 0.2.2
 
