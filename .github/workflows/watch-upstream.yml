@@ -55,6 +55,13 @@ jobs:
             echo "a pull request for $branch already exists"
             exit 0
           fi
+          # an older bump that was never merged would build the wrong
+          # version once merged, so close it in favour of this one
+          for old in $(gh pr list --state open --label automated --json number,headRefName \
+                         --jq '.[] | select(.headRefName | startswith("auto/crowdsec-")) | .number'); do
+            gh pr close "$old" --delete-branch \
+              --comment "Superseded: the ports tree now has crowdsec $CS and bouncer $BN, and a new bump pull request is being opened for them." || true
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
@@ -98,8 +105,15 @@ jobs:
           [ -n "$created" ] || exit 0
           age_days=$(( ( $(date +%s) - $(date -d "$created" +%s) ) / 86400 ))
           [ "$age_days" -ge 7 ] || exit 0
-          title="Stale: crowdsec $CS / bouncer $BN bump has been open for $age_days days"
-          if [ -z "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+          # the day count changes daily, so look for an open issue by the
+          # fixed part of the title and update it instead of opening another
+          prefix="Stale: crowdsec $CS / bouncer $BN bump"
+          title="$prefix has been open for $age_days days"
+          existing=$(PREFIX="$prefix" gh issue list --state open --label automated --json number,title \
+                       --jq '[.[] | select(.title | startswith(env.PREFIX))][0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --title "$title"
+          else
             gh issue create --title "$title" --label automated \
               --body "The pull request from \`$branch\` has been open since $created. Merge it to build the release, or close it."
           fi
